@@ -1184,19 +1184,27 @@ function startTyping(){
   const el=document.getElementById('typing-target');
   if(!el)return;
   let typingIdx=0;
+  let t1,t2;
   const HOLD_MS=4500, FADE_MS=700, GAP_MS=300;
   function showPhrase(phrase,cb){
     el.textContent=phrase;
     requestAnimationFrame(()=>{el.classList.add('visible')});
-    setTimeout(()=>{
+    t1=setTimeout(()=>{
       el.classList.remove('visible');
-      setTimeout(cb,FADE_MS+GAP_MS);
+      t2=setTimeout(cb,FADE_MS+GAP_MS);
     },FADE_MS+HOLD_MS);
   }
   function loop(){
     var phrases=TYPING_BY_LANG[currentLang()]||TYPING_BY_LANG.ko;
     showPhrase(phrases[typingIdx%phrases.length],()=>{typingIdx++;loop()});
   }
+  /* Swap phrase immediately when language changes */
+  document.addEventListener('langchange',function(){
+    clearTimeout(t1);clearTimeout(t2);
+    el.classList.remove('visible');
+    typingIdx=0;
+    setTimeout(loop,250);
+  });
   loop();
 }
 
